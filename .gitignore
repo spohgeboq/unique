@@ -1,0 +1,25 @@
+# Swift / Xcode
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+*.xcuserstate
+build/
+dist/
+
+# macOS
+.DS_Store
+*.dmg
+*.app
+*.zip
+
+# Node / Chrome Extension
+ChromeExtension/node_modules/
+ChromeExtension/dist/
+ChromeExtension/.vite/
+
+# Temp / test media
+/tmp/
+*.tmp
+test-output/

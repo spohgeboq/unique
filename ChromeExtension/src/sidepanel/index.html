@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Refract</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-caustics" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <main class="shell">
+      <!-- Top Brand + Mac Connection Glass Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="shard back"></span>
+            <span class="shard front">✦</span>
+          </div>
+          <span class="brand-name">Refract</span>
+        </div>
+
+        <button class="status-pill" id="statusPill" type="button">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">…</span>
+        </button>
+      </header>
+
+      <!-- Pairing / Offline Action Banner (hidden when connected & paired) -->
+      <section class="glass-card banner hidden" id="bridgeBanner">
+        <div class="banner-body" id="bannerMessage"></div>
+        <div class="banner-actions">
+          <button class="glass-btn primary hidden" id="pairBtn" type="button"></button>
+          <button class="glass-btn primary hidden" id="launchBtn" type="button"></button>
+        </div>
+        <div class="manual-token hidden" id="manualTokenBox">
+          <input type="text" id="tokenInput" class="glass-input" spellcheck="false" />
+          <button class="glass-btn" id="saveTokenBtn" type="button"></button>
+        </div>
+      </section>
+
+      <!-- Auto-Intercept Master Card -->
+      <section class="glass-card">
+        <div class="row-between">
+          <div class="col-tight">
+            <div class="card-title" id="interceptTitle"></div>
+            <div class="card-sub" id="interceptSub"></div>
+          </div>
+          <label class="apple-switch">
+            <input type="checkbox" id="interceptToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="site-chips" id="siteChips">
+          <button class="chip" data-site="instagram" type="button">Instagram</button>
+          <button class="chip" data-site="tiktok" type="button">TikTok</button>
+          <button class="chip" data-site="youtube" type="button">YouTube</button>
+          <button class="chip" data-site="metaAds" type="button">Meta Ads</button>
+          <button class="chip" data-site="allSites" type="button" id="allSitesChip"></button>
+        </div>
+      </section>
+
+      <!-- Preset Selector Card -->
+      <section class="glass-card">
+        <div class="row-between mb-10">
+          <span class="section-label" id="presetLabel"></span>
+          <span class="meta-pill hidden" id="macMetaBadge"></span>
+        </div>
+
+        <div class="segmented" id="presetSegmented" role="tablist">
+          <div class="seg-thumb" id="segThumb"></div>
+          <button class="seg-btn" data-preset="soft" type="button" id="presetSoft"></button>
+          <button class="seg-btn" data-preset="balanced" type="button" id="presetBalanced"></button>
+          <button class="seg-btn" data-preset="strong" type="button" id="presetStrong"></button>
+        </div>
+
+        <div class="custom-preset-row hidden" id="customPresetRow">
+          <label class="section-label" for="customPresetSelect" id="customPresetLabel"></label>
+          <select class="glass-select" id="customPresetSelect"></select>
+        </div>
+      </section>
+
+      <!-- Manual Drop Zone + Copies (1-20) -->
+      <section class="glass-card drop-card" id="dropZone">
+        <input type="file" id="manualFileInput" class="hidden" accept="video/*,image/*,.heic,.mkv,.webp" />
+        <div class="drop-icon">✦</div>
+        <div class="drop-title" id="dropTitle"></div>
+        <div class="drop-sub" id="dropSub"></div>
+
+        <div class="copies-row" id="copiesRow">
+          <span class="copies-label" id="copiesLabel"></span>
+          <div class="stepper">
+            <button class="step-btn" id="copiesMinus" type="button" aria-label="Decrease">−</button>
+            <span class="step-val" id="copiesValue">1</span>
+            <button class="step-btn" id="copiesPlus" type="button" aria-label="Increase">+</button>
+          </div>
+        </div>
+
+        <div class="progress-area hidden" id="manualProgressArea">
+          <div class="progress-head">
+            <span id="manualProgressLabel"></span>
+            <span class="mono" id="manualProgressPct">0%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="manualProgressBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent History -->
+      <section class="glass-card history-card">
+        <div class="row-between mb-8">
+          <span class="section-label" id="recentLabel"></span>
+          <button class="text-btn hidden" id="clearHistoryBtn" type="button"></button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  chrome-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ChromeExtension/package-lock.json
+      - working-directory: ChromeExtension
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+  macos-app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: brew install ffmpeg
+      - name: Run Swift tests
+        run: swift test
+      - name: Build Refract.app
+        run: ./scripts/build-app.sh
