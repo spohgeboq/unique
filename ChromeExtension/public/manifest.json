@@ -3,7 +3,7 @@
   "name": "Refract",
   "short_name": "Refract",
   "version": "1.0.0",
-  "description": "Local-first video & image uniquifier powered by Refract for macOS. Automatically intercepts uploads on Instagram, TikTok, YouTube & Meta Ads.",
+  "description": "Local video & image uniquifier for macOS.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -11,7 +11,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Open Refract",
+    "default_title": "Refract",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

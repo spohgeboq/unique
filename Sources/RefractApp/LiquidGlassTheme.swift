@@ -42,6 +42,7 @@ public struct RefractGlassGroup<Content: View>: View {
     }
 
     public var body: some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             GlassEffectContainer(spacing: spacing) {
                 content()
@@ -49,6 +50,9 @@ public struct RefractGlassGroup<Content: View>: View {
         } else {
             content()
         }
+        #else
+        content()
+        #endif
     }
 }
 
@@ -61,6 +65,7 @@ public struct LiquidGlassSurfaceModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let glass: Glass = {
                 var base = Glass.regular
@@ -71,29 +76,36 @@ public struct LiquidGlassSurfaceModifier: ViewModifier {
             content
                 .glassEffect(glass, in: shape)
         } else {
-            content
-                .background {
-                    shape
-                        .fill(.regularMaterial)
-                        .overlay {
-                            if let tint {
-                                shape.fill(tint.opacity(0.08))
-                            }
-                        }
-                        .overlay(
-                            shape.strokeBorder(
-                                Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08),
-                                lineWidth: 0.75
-                            )
-                        )
-                        .shadow(
-                            color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.05),
-                            radius: 10,
-                            x: 0,
-                            y: 3
-                        )
-                }
+            fallbackSurface(content: content, shape: shape)
         }
+        #else
+        fallbackSurface(content: content, shape: shape)
+        #endif
+    }
+
+    private func fallbackSurface(content: Content, shape: RoundedRectangle) -> some View {
+        content
+            .background {
+                shape
+                    .fill(.regularMaterial)
+                    .overlay {
+                        if let tint {
+                            shape.fill(tint.opacity(0.08))
+                        }
+                    }
+                    .overlay(
+                        shape.strokeBorder(
+                            Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08),
+                            lineWidth: 0.75
+                        )
+                    )
+                    .shadow(
+                        color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.05),
+                        radius: 10,
+                        x: 0,
+                        y: 3
+                    )
+            }
     }
 }
 
@@ -104,6 +116,7 @@ public struct LiquidGlassPillModifier: ViewModifier {
     let interactive: Bool
 
     public func body(content: Content) -> some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let glass: Glass = {
                 var base = Glass.regular
@@ -114,23 +127,30 @@ public struct LiquidGlassPillModifier: ViewModifier {
             content
                 .glassEffect(glass, in: .capsule)
         } else {
-            content
-                .background {
-                    Capsule()
-                        .fill(.regularMaterial)
-                        .overlay {
-                            if let tint {
-                                Capsule().fill(tint.opacity(0.10))
-                            }
-                        }
-                        .overlay(
-                            Capsule().strokeBorder(
-                                Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08),
-                                lineWidth: 0.75
-                            )
-                        )
-                }
+            fallbackPill(content: content)
         }
+        #else
+        fallbackPill(content: content)
+        #endif
+    }
+
+    private func fallbackPill(content: Content) -> some View {
+        content
+            .background {
+                Capsule()
+                    .fill(.regularMaterial)
+                    .overlay {
+                        if let tint {
+                            Capsule().fill(tint.opacity(0.10))
+                        }
+                    }
+                    .overlay(
+                        Capsule().strokeBorder(
+                            Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.08),
+                            lineWidth: 0.75
+                        )
+                    )
+            }
     }
 }
 
@@ -152,24 +172,32 @@ public extension View {
 
     @ViewBuilder
     func refractProminentGlassButton() -> some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             self.buttonStyle(.glassProminent)
         } else {
             self.buttonStyle(.borderedProminent)
         }
+        #else
+        self.buttonStyle(.borderedProminent)
+        #endif
     }
 
     @ViewBuilder
     func refractGlassButton() -> some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             self.buttonStyle(.glass)
         } else {
             self.buttonStyle(.bordered)
         }
+        #else
+        self.buttonStyle(.bordered)
+        #endif
     }
 }
 
-/// Tactile press feedback with critically damped Apple spring (damping 1.0, response 0.22).
+/// Tactile press feedback with critically damped Apple spring (damping 1.0, response 0.20).
 public struct TactileGlassPillButtonStyle: ButtonStyle {
     var prominent: Bool = false
     var tint: Color? = nil

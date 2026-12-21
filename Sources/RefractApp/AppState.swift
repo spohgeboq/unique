@@ -3,6 +3,7 @@ import SwiftUI
 import AppKit
 import AVFoundation
 import ImageIO
+import UniformTypeIdentifiers
 import RefractCore
 import RefractBridge
 
@@ -357,17 +358,19 @@ public final class AppState {
 
     private func loadMetadataAndThumbnail(for id: UUID, url: URL, kind: MediaKind) async {
         async let probeTask = try? MediaProber.probe(url: url, capabilities: ffmpegCapabilities)
-        async let thumbTask = Self.generateThumbnail(url: url, kind: kind)
+        async let thumbTask = Self.generateThumbnailCG(url: url, kind: kind)
 
         let probe = await probeTask
-        let thumb = await thumbTask
+        let thumbCG = await thumbTask
         if let idx = items.firstIndex(where: { $0.id == id }) {
             items[idx].probe = probe
-            items[idx].thumbnail = thumb
+            if let cg = thumbCG {
+                items[idx].thumbnail = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+            }
         }
     }
 
-    private nonisolated static func generateThumbnail(url: URL, kind: MediaKind) async -> NSImage? {
+    private nonisolated static func generateThumbnailCG(url: URL, kind: MediaKind) async -> CGImage? {
         switch kind {
         case .image:
             guard let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
@@ -376,8 +379,7 @@ public final class AppState {
                 kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: 220
             ]
-            guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
-            return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+            return CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
         case .video:
             let asset = AVURLAsset(url: url)
             let gen = AVAssetImageGenerator(asset: asset)
@@ -385,10 +387,10 @@ public final class AppState {
             gen.maximumSize = CGSize(width: 240, height: 240)
             let time = CMTime(seconds: 0.4, preferredTimescale: 600)
             if let cg = try? await gen.image(at: time).image {
-                return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+                return cg
             }
             if let cg = try? await gen.image(at: .zero).image {
-                return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+                return cg
             }
             return nil
         }

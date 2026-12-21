@@ -50,6 +50,11 @@ private final class LockedDataBuffer: @unchecked Sendable {
     }
 }
 
+private final class SendableProcessBox: @unchecked Sendable {
+    let process: Process
+    init(_ process: Process) { self.process = process }
+}
+
 public enum ProcessRunner {
     public static func runCapture(
         executable: URL,
@@ -59,6 +64,7 @@ public enum ProcessRunner {
         try Task.checkCancellation()
 
         let process = Process()
+        let processBox = SendableProcessBox(process)
         process.executableURL = executable
         process.arguments = arguments
 
@@ -91,7 +97,7 @@ public enum ProcessRunner {
 
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                process.terminationHandler = { proc in
+                processBox.process.terminationHandler = { proc in
                     stdoutPipe.fileHandleForReading.readabilityHandler = nil
                     stderrPipe.fileHandleForReading.readabilityHandler = nil
 
@@ -122,7 +128,7 @@ public enum ProcessRunner {
                 }
 
                 do {
-                    try process.run()
+                    try processBox.process.run()
                 } catch {
                     stdoutPipe.fileHandleForReading.readabilityHandler = nil
                     stderrPipe.fileHandleForReading.readabilityHandler = nil
@@ -130,8 +136,8 @@ public enum ProcessRunner {
                 }
             }
         } onCancel: {
-            if process.isRunning {
-                process.terminate()
+            if processBox.process.isRunning {
+                processBox.process.terminate()
             }
         }
     }

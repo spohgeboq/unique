@@ -10,7 +10,7 @@ public struct ImageOutputDescriptor: Sendable {
 }
 
 public enum ImagePipeline {
-    private static let sharedContext: CIContext = {
+    nonisolated(unsafe) private static let sharedContext: CIContext = {
         CIContext(options: [
             .workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any,
             .highQualityDownsample: true
