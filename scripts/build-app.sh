@@ -26,10 +26,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Auto-select macOS 26 SDK if running CLT-only on macOS 27 beta where SwiftUIMacros plugin is absent
-SDK_ENV=()
 if [[ -z "${SDKROOT:-}" && ! -d "/Applications/Xcode.app" ]]; then
   if [[ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk" ]]; then
-    SDK_ENV=(SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk")
+    export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
   fi
 fi
 
@@ -40,11 +39,11 @@ iconutil -c icns "$BUILD_DIR/Refract.iconset" -o "$BUILD_DIR/Refract.icns"
 
 echo "==> Building $APP_NAME (Release)..."
 if [[ "$UNIVERSAL" -eq 1 ]]; then
-  (cd "$ROOT_DIR" && env "${SDK_ENV[@]}" swift build -c release --arch arm64 --arch x86_64 --product Refract)
+  (cd "$ROOT_DIR" && swift build -c release --arch arm64 --arch x86_64 --product Refract)
   BIN_PATH="$ROOT_DIR/.build/apple/Products/Release/Refract"
 else
-  (cd "$ROOT_DIR" && env "${SDK_ENV[@]}" swift build -c release --product Refract)
-  BIN_PATH="$(cd "$ROOT_DIR" && env "${SDK_ENV[@]}" swift build -c release --show-bin-path)/Refract"
+  (cd "$ROOT_DIR" && swift build -c release --product Refract)
+  BIN_PATH="$(cd "$ROOT_DIR" && swift build -c release --show-bin-path)/Refract"
 fi
 
 echo "==> Assembling $APP_BUNDLE..."

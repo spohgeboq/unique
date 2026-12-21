@@ -10,12 +10,21 @@ public struct ImageOutputDescriptor: Sendable {
 }
 
 public enum ImagePipeline {
+    #if compiler(>=6.2)
+    private static let sharedContext: CIContext = {
+        CIContext(options: [
+            .workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any,
+            .highQualityDownsample: true
+        ])
+    }()
+    #else
     nonisolated(unsafe) private static let sharedContext: CIContext = {
         CIContext(options: [
             .workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any,
             .highQualityDownsample: true
         ])
     }()
+    #endif
 
     public static func process(
         probe: MediaProbe,
