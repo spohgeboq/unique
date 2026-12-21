@@ -7,20 +7,14 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="ambient-caustics" aria-hidden="true">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
-
     <main class="shell">
-      <!-- Top Brand + Mac Connection Glass Bar -->
+      <!-- Top Brand + Mac Connection Bar -->
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <span class="shard back"></span>
-            <span class="shard front">✦</span>
-          </div>
+          <svg class="brand-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+            <rect x="8.5" y="8.5" width="12" height="12" rx="3" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.6"/>
+            <rect x="3.5" y="3.5" width="12" height="12" rx="3" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
           <span class="brand-name">Refract</span>
         </div>
 
@@ -30,7 +24,7 @@
         </button>
       </header>
 
-      <!-- Pairing / Offline Action Banner (hidden when connected & paired) -->
+      <!-- Pairing / Offline Banner -->
       <section class="glass-card banner hidden" id="bridgeBanner">
         <div class="banner-body" id="bannerMessage"></div>
         <div class="banner-actions">
@@ -88,7 +82,11 @@
       <!-- Manual Drop Zone + Copies (1-20) -->
       <section class="glass-card drop-card" id="dropZone">
         <input type="file" id="manualFileInput" class="hidden" accept="video/*,image/*,.heic,.mkv,.webp" />
-        <div class="drop-icon">✦</div>
+        <svg class="drop-svg" viewBox="0 0 28 28" width="28" height="28" fill="none" aria-hidden="true">
+          <rect x="4" y="5" width="15" height="15" rx="3.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.72"/>
+          <rect x="9" y="8" width="15" height="15" rx="3.5" fill="var(--card-bg-solid)" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M16.5 12.5v6M13.5 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
         <div class="drop-title" id="dropTitle"></div>
         <div class="drop-sub" id="dropSub"></div>
 

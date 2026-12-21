@@ -81,31 +81,26 @@ function createLiquidGlassToast(strings: Strings): ToastController {
     <style>
       :host { all: initial; }
       .card {
-        width: 340px;
-        border-radius: 22px;
-        padding: 14px 16px;
+        width: 332px;
+        border-radius: 18px;
+        padding: 13px 15px;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-        color: rgba(20, 24, 34, 0.94);
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(242, 246, 255, 0.66));
-        backdrop-filter: blur(28px) saturate(190%);
-        -webkit-backdrop-filter: blur(28px) saturate(190%);
-        border: 1px solid rgba(255, 255, 255, 0.72);
-        box-shadow:
-          0 18px 46px rgba(10, 18, 40, 0.16),
-          0 2px 8px rgba(10, 18, 40, 0.08),
-          inset 0 1px 1px rgba(255, 255, 255, 0.85);
-        transform: translateY(14px) scale(0.96);
+        color: #1d1d1f;
+        background: rgba(255, 255, 255, 0.84);
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+        transform: translateY(10px) scale(0.97);
         opacity: 0;
-        transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms ease-out;
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out;
       }
       @media (prefers-color-scheme: dark) {
         .card {
-          color: rgba(245, 248, 255, 0.95);
-          background: linear-gradient(135deg, rgba(28, 34, 52, 0.78), rgba(16, 20, 32, 0.72));
-          border: 1px solid rgba(255, 255, 255, 0.16);
-          box-shadow:
-            0 20px 50px rgba(0, 0, 0, 0.48),
-            inset 0 1px 1px rgba(255, 255, 255, 0.24);
+          color: #f5f5f7;
+          background: rgba(38, 38, 40, 0.86);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44);
         }
       }
       .card.visible {
@@ -117,21 +112,24 @@ function createLiquidGlassToast(strings: Strings): ToastController {
         align-items: center;
         gap: 10px;
       }
-      .prism {
-        width: 28px;
-        height: 28px;
-        border-radius: 9px;
+      .mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
         flex-shrink: 0;
-        background: linear-gradient(135deg, rgba(72, 168, 255, 0.9), rgba(145, 108, 255, 0.88));
+        background: rgba(0, 0, 0, 0.06);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #fff;
-        font-size: 14px;
-        box-shadow: 0 4px 12px rgba(64, 140, 255, 0.35), inset 0 1px 1px rgba(255,255,255,0.6);
+        color: currentColor;
+        font-size: 13px;
+        font-weight: 600;
       }
-      .prism.success { background: linear-gradient(135deg, #24c677, #14a68e); }
-      .prism.warning { background: linear-gradient(135deg, #ff9f2e, #f2741f); }
+      @media (prefers-color-scheme: dark) {
+        .mark { background: rgba(255, 255, 255, 0.10); }
+      }
+      .mark.success { background: rgba(52, 199, 89, 0.18); color: #34c759; }
+      .mark.warning { background: rgba(255, 149, 0, 0.18); color: #ff9500; }
       .meta { flex: 1; min-width: 0; }
       .title {
         font-size: 13px;
@@ -143,59 +141,60 @@ function createLiquidGlassToast(strings: Strings): ToastController {
       }
       .sub {
         font-size: 11.5px;
-        opacity: 0.7;
+        opacity: 0.6;
         margin-top: 2px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .bar-wrap {
-        margin-top: 11px;
-        height: 5px;
+        margin-top: 10px;
+        height: 4px;
         border-radius: 999px;
-        background: rgba(120, 130, 155, 0.2);
+        background: rgba(128, 128, 132, 0.22);
         overflow: hidden;
       }
       .bar {
         height: 100%;
         width: 8%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #3291ff, #7d66ff);
-        transition: width 180ms cubic-bezier(0.23, 1, 0.32, 1);
+        background: #007aff;
+        transition: width 160ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .actions {
         display: flex;
-        gap: 8px;
-        margin-top: 11px;
+        gap: 7px;
+        margin-top: 10px;
       }
       .btn {
         appearance: none;
-        border: 1px solid rgba(128, 138, 160, 0.28);
-        background: rgba(255, 255, 255, 0.32);
+        border: 1px solid rgba(128, 128, 132, 0.24);
+        background: rgba(128, 128, 132, 0.12);
         color: inherit;
         font-family: inherit;
         font-size: 11.5px;
         font-weight: 500;
-        padding: 6px 11px;
+        padding: 5px 11px;
         border-radius: 999px;
         cursor: pointer;
-        transition: transform 140ms ease-out, background 160ms ease;
+        transition: transform 130ms ease-out, background 140ms ease;
       }
-      @media (prefers-color-scheme: dark) {
-        .btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); }
-      }
-      .btn:active { transform: scale(0.96); }
+      .btn:active { transform: scale(0.97); }
       .btn.primary {
-        background: linear-gradient(135deg, #1f84ff, #4c64ff);
+        background: #007aff;
         border-color: transparent;
         color: #fff;
-        font-weight: 600;
       }
       .hidden { display: none !important; }
     </style>
     <div class="card" id="card">
       <div class="top">
-        <div class="prism" id="prism">✦</div>
+        <div class="mark" id="prism">
+          <svg viewBox="0 0 18 18" width="14" height="14" fill="none">
+            <rect x="6.5" y="6.5" width="9" height="9" rx="2.2" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.4"/>
+            <rect x="2.5" y="2.5" width="9" height="9" rx="2.2" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+        </div>
         <div class="meta">
           <div class="title" id="title">Refract</div>
           <div class="sub" id="sub"></div>
@@ -235,8 +234,9 @@ function createLiquidGlassToast(strings: Strings): ToastController {
     update({ title, subtitle, progress, tone = 'accent', showLaunchMac = false, showOriginal = true, onOriginal }) {
       titleEl.textContent = title;
       subEl.textContent = subtitle ?? '';
-      prism.className = `prism ${tone === 'success' ? 'success' : tone === 'warning' ? 'warning' : ''}`;
-      prism.textContent = tone === 'success' ? '✓' : tone === 'warning' ? '!' : '✦';
+      prism.className = `mark ${tone === 'success' ? 'success' : tone === 'warning' ? 'warning' : ''}`;
+      if (tone === 'success') prism.textContent = '✓';
+      else if (tone === 'warning') prism.textContent = '!';
       if (typeof progress === 'number') {
         barWrap.classList.remove('hidden');
         bar.style.width = `${Math.max(4, Math.min(100, Math.round(progress * 100)))}%`;

@@ -18,8 +18,8 @@ struct RefractApplication: App {
                     }
                 }
         }
-        .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 960, height: 640)
+        .windowToolbarStyle(.unified(showsTitle: true))
+        .defaultSize(width: 900, height: 600)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button(state.l10n.chooseFiles) {
@@ -55,7 +55,7 @@ struct RefractApplication: App {
             }
             .padding(6)
         } label: {
-            Image(systemName: state.isProcessing ? "sparkles.rectangle.stack.fill" : "sparkles.rectangle.stack")
+            Image(systemName: state.isProcessing ? "square.stack.3d.up.fill" : "square.stack.3d.up")
         }
     }
 }

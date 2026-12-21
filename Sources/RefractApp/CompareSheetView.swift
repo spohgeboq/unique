@@ -174,7 +174,7 @@ public struct CompareSheetView: View {
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
-                            .refractGlassPill(tint: .blue, interactive: false)
+                            .refractGlassPill(interactive: false)
                     }
                     .padding(14)
                     Spacer()
@@ -219,7 +219,7 @@ public struct CompareSheetView: View {
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .refractGlassPill(tint: .blue, interactive: false)
+                            .refractGlassPill(interactive: false)
                             .padding(12)
                     }
                 }
@@ -276,26 +276,26 @@ public struct CompareSheetView: View {
         return VStack(spacing: 10) {
             HStack(spacing: 10) {
                 metricTile(
-                    icon: "checkmark.shield.fill",
-                    tint: .green,
+                    icon: "checkmark.shield",
+                    tint: .primary,
                     label: state.l10n.metricSHA,
                     value: v.isBinaryUnique ? state.l10n.metricSHANew : "Same"
                 )
                 metricTile(
-                    icon: "tag.slash.fill",
-                    tint: .teal,
+                    icon: "tag.slash",
+                    tint: .primary,
                     label: state.l10n.metricMetadata,
                     value: res.recipe.metadataMode == .iphoneDevice ? state.l10n.metricMetaIPhone : state.l10n.metricMetaClean
                 )
                 metricTile(
-                    icon: "eye.fill",
-                    tint: .blue,
+                    icon: "eye",
+                    tint: .primary,
                     label: state.l10n.metricVisual,
                     value: String(format: "%.1f%%", v.visualSimilaritySSIM * 100.0)
                 )
                 metricTile(
                     icon: "waveform.path.ecg",
-                    tint: v.lowShiftWarning ? .orange : .purple,
+                    tint: v.lowShiftWarning ? .orange : .primary,
                     label: state.l10n.metricShift,
                     value: String(format: "+%.1f%%", v.perceptualShiftPercent)
                 )
@@ -347,10 +347,10 @@ public struct CompareSheetView: View {
     private func metricTile(icon: String, tint: Color, label: String, value: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .background(tint.opacity(0.14), in: Circle())
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(tint == .primary ? Color.secondary : tint)
+                .frame(width: 28, height: 28)
+                .background(Color.primary.opacity(0.06), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
                     .font(.caption2)
@@ -364,7 +364,7 @@ public struct CompareSheetView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
-        .refractGlassCard(cornerRadius: 16)
+        .refractGlassCard(cornerRadius: 14)
     }
 
     private func detailLine(_ title: String, _ value: String) -> some View {

@@ -196,33 +196,13 @@ async function renderHistory(): Promise<void> {
     name.className = 'history-name';
     name.textContent = `${item.originalFilename} → ${item.outputFilename}`;
 
-    const badges = document.createElement('div');
-    badges.className = 'history-badges';
-
-    const b1 = document.createElement('span');
-    b1.className = 'badge green';
-    b1.textContent = 'SHA-256 ✓';
-    badges.appendChild(b1);
-
-    const b2 = document.createElement('span');
-    b2.className = 'badge blue';
-    b2.textContent = `SSIM ${item.ssimPercent.toFixed(0)}%`;
-    badges.appendChild(b2);
-
-    const b3 = document.createElement('span');
-    b3.className = 'badge purple';
-    b3.textContent = `pHash +${item.pHashShiftPercent.toFixed(0)}%`;
-    badges.appendChild(b3);
-
-    if (item.copies > 1) {
-      const b4 = document.createElement('span');
-      b4.className = 'badge blue';
-      b4.textContent = `×${item.copies}`;
-      badges.appendChild(b4);
-    }
+    const meta = document.createElement('div');
+    meta.className = 'history-meta';
+    const copiesText = item.copies > 1 ? ` · ×${item.copies}` : '';
+    meta.textContent = `SHA-256 ✓ · SSIM ${item.ssimPercent.toFixed(0)}% · pHash +${item.pHashShiftPercent.toFixed(0)}%${copiesText}`;
 
     row.appendChild(name);
-    row.appendChild(badges);
+    row.appendChild(meta);
     historyList.appendChild(row);
   }
 }

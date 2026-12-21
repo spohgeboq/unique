@@ -41,7 +41,12 @@ public final class AppState {
     public var selectedPreset: UniquifyPreset = .balanced
     public var selectedCustomPresetID: UUID? = nil
     public var copiesCount: Int = 1 {
-        didSet { copiesCount = min(max(copiesCount, 1), RecipeGenerator.maxCopies) }
+        didSet {
+            let clamped = min(max(copiesCount, 1), RecipeGenerator.maxCopies)
+            if copiesCount != clamped {
+                copiesCount = clamped
+            }
+        }
     }
     public var overrides: TransformOverrides = .default
     public var namingMode: OutputNamingMode = .indexed

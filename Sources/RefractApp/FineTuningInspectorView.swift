@@ -46,7 +46,7 @@ public struct FineTuningInspectorView: View {
                     toggleRow(state.l10n.toggleCrop, icon: "crop", isOn: $state.overrides.enableCrop)
                     toggleRow(state.l10n.toggleRotation, icon: "rotate.right", isOn: $state.overrides.enableRotation)
                     toggleRow(state.l10n.toggleColor, icon: "paintpalette", isOn: $state.overrides.enableColor)
-                    toggleRow(state.l10n.toggleGrain, icon: "sparkles", isOn: $state.overrides.enableGrain)
+                    toggleRow(state.l10n.toggleGrain, icon: "camera.filters", isOn: $state.overrides.enableGrain)
                     toggleRow(state.l10n.toggleSpeed, icon: "gauge.with.dots.needle.67percent", isOn: $state.overrides.enableSpeed)
                     toggleRow(state.l10n.toggleTrim, icon: "scissors", isOn: $state.overrides.enableTrim)
                     toggleRow(state.l10n.toggleAudio, icon: "waveform", isOn: $state.overrides.enableAudio)

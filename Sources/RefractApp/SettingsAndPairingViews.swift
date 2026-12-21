@@ -14,17 +14,17 @@ public struct PairingApprovalSheet: View {
 
             VStack(spacing: 20) {
                 HStack(spacing: 14) {
-                    RefractBrandMark(size: 46)
+                    RefractBrandMark(size: 40)
                     Image(systemName: "link")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.secondary)
                     ZStack {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.blue.opacity(0.16))
-                            .frame(width: 46, height: 46)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color.primary.opacity(0.07))
+                            .frame(width: 40, height: 40)
                         Image(systemName: "globe")
-                            .font(.system(size: 22, weight: .medium))
-                            .foregroundStyle(.blue)
+                            .font(.system(size: 20, weight: .regular))
+                            .foregroundStyle(.primary)
                     }
                 }
                 .padding(.top, 8)
@@ -89,7 +89,6 @@ public struct BridgeStatusPopover: View {
                 Circle()
                     .fill(state.bridgeRunning ? Color.green : Color.orange)
                     .frame(width: 8, height: 8)
-                    .shadow(color: (state.bridgeRunning ? Color.green : Color.orange).opacity(0.6), radius: 4)
                 Text(state.bridgeRunning ? state.l10n.bridgeOnline : state.l10n.bridgeOffline)
                     .font(.headline)
                 Spacer()
@@ -249,10 +248,10 @@ public struct SettingsSheetView: View {
 
                         HStack(spacing: 8) {
                             if caps.hasVideoToolboxH264 {
-                                capabilityBadge("VideoToolbox GPU", color: .blue)
+                                capabilityBadge("VideoToolbox GPU", color: .secondary)
                             }
                             if caps.hasAudioToolboxAAC {
-                                capabilityBadge("AudioToolbox", color: .teal)
+                                capabilityBadge("AudioToolbox", color: .secondary)
                             }
                             if let sw = caps.preferredSoftwareH264Encoder {
                                 capabilityBadge(sw, color: .secondary)
