@@ -93,7 +93,7 @@ public struct BridgeStatusPopover: View {
                     .font(.headline)
                 Spacer()
                 if state.bridgeRunning {
-                    Text("127.0.0.1:\(state.bridgePort)")
+                    Text(state.bridgeManagedByHelper ? "\(state.l10n.backgroundBadge) · :\(state.bridgePort)" : "127.0.0.1:\(state.bridgePort)")
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                 }
@@ -167,6 +167,9 @@ public struct BridgeStatusPopover: View {
         }
         .padding(16)
         .frame(width: 320)
+        .onAppear {
+            state.refreshBridgeActivity()
+        }
     }
 }
 
@@ -217,6 +220,20 @@ public struct SettingsSheetView: View {
                                 .frame(minWidth: 20)
                         }
                     }
+
+                    Divider().opacity(0.3)
+
+                    // Background LaunchAgent Service for Chrome (works even after ⌘Q & reboot)
+                    Toggle(isOn: $state.backgroundHelperEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(state.l10n.backgroundServiceTitle)
+                                .font(.callout)
+                            Text(state.l10n.backgroundServiceSub)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch)
                 }
                 .padding(16)
                 .refractGlassCard(cornerRadius: 18)

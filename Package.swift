@@ -11,6 +11,7 @@ let package = Package(
         .library(name: "RefractCore", targets: ["RefractCore"]),
         .library(name: "RefractBridge", targets: ["RefractBridge"]),
         .executable(name: "refract-cli", targets: ["RefractCLI"]),
+        .executable(name: "refract-helper", targets: ["RefractHelper"]),
         .executable(name: "Refract", targets: ["RefractApp"])
     ],
     targets: [
@@ -33,6 +34,14 @@ let package = Package(
             name: "RefractCLI",
             dependencies: ["RefractCore"],
             path: "Sources/RefractCLI",
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ]
+        ),
+        .executableTarget(
+            name: "RefractHelper",
+            dependencies: ["RefractCore", "RefractBridge"],
+            path: "Sources/RefractHelper",
             swiftSettings: [
                 .swiftLanguageMode(.v6)
             ]

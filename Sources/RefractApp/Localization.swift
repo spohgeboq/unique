@@ -124,6 +124,13 @@ public struct L10n: Sendable {
     public var settingsTitle: String { isRussian ? "Настройки" : "Settings" }
     public var languageLabel: String { isRussian ? "Язык интерфейса" : "Interface Language" }
     public var concurrencyLabel: String { isRussian ? "Параллельных видео" : "Parallel video jobs" }
+    public var backgroundServiceTitle: String { isRussian ? "Фоновая служба для Chrome" : "Background Service for Chrome" }
+    public var backgroundServiceSub: String {
+        isRussian
+            ? "Расширение продолжает работать даже после выхода (⌘Q) и перезагрузки Mac"
+            : "Keeps Chrome upload interception working even after quitting Refract (⌘Q) or rebooting"
+    }
+    public var backgroundBadge: String { isRussian ? "Фоновая служба" : "Background Helper" }
     public var ffmpegSection: String { isRussian ? "Движок FFmpeg" : "FFmpeg Engine" }
     public var ffmpegReady: String { isRussian ? "Готов к работе" : "Ready" }
     public var ffmpegMissing: String { isRussian ? "FFmpeg не найден" : "FFmpeg not found" }

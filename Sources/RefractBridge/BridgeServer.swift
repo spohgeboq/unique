@@ -14,7 +14,9 @@ public actor BridgeServer {
     private let networkQueue = DispatchQueue(label: "dev.refract.bridge.network", qos: .userInitiated)
     private let cacheRoot: URL
     private var authToken: String
+    private let useSharedStoreToken: Bool
     private var configProvider: @Sendable () async -> BridgeConfigSnapshot
+    private var maxConcurrentVideoJobsProvider: @Sendable () async -> Int
     private var pairingApprover: PairingApprover
     private var activityObserver: ActivityObserver?
 
@@ -50,25 +52,30 @@ public actor BridgeServer {
         token: String? = nil,
         cacheDirectory: URL? = nil,
         configProvider: @escaping @Sendable () async -> BridgeConfigSnapshot = { BridgeConfigSnapshot() },
+        maxConcurrentVideoJobsProvider: @escaping @Sendable () async -> Int = { 1 },
         pairingApprover: @escaping PairingApprover = { _ in false },
         activityObserver: ActivityObserver? = nil
     ) {
-        self.authToken = token ?? Self.loadOrCreatePersistedToken()
+        self.useSharedStoreToken = (token == nil)
+        self.authToken = token ?? SharedBridgeStore.loadOrCreateToken()
         self.cacheRoot = cacheDirectory ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("dev.refract.app/bridge-jobs", isDirectory: true)
         self.configProvider = configProvider
+        self.maxConcurrentVideoJobsProvider = maxConcurrentVideoJobsProvider
         self.pairingApprover = pairingApprover
         self.activityObserver = activityObserver
     }
 
     public func currentToken() -> String {
-        authToken
+        if useSharedStoreToken {
+            authToken = SharedBridgeStore.loadOrCreateToken()
+        }
+        return authToken
     }
 
     public func regenerateToken() -> String {
-        let fresh = Self.generateRandomHexToken()
+        let fresh = SharedBridgeStore.regenerateToken()
         authToken = fresh
-        UserDefaults.standard.set(fresh, forKey: "dev.refract.bridge.authToken")
         return fresh
     }
 
@@ -236,10 +243,12 @@ public actor BridgeServer {
         let pathOnly = head.path.split(separator: "?").first.map(String.init) ?? head.path
         let parts = pathOnly.split(separator: "/").map(String.init)
 
+        let expectedToken = currentToken()
+
         // 1. Public health check (no sensitive data)
         if head.method == "GET" && pathOnly == "/v1/health" {
             let suppliedToken = head.headers["x-refract-token"]
-            let isPaired = suppliedToken == authToken
+            let isPaired = suppliedToken == expectedToken
             let ffmpegOK = (try? await BinaryLocator.shared.resolveCapabilities()) != nil
             let resp = BridgeHealthResponse(
                 ffmpegAvailable: ffmpegOK,
@@ -268,7 +277,7 @@ public actor BridgeServer {
                     connection: connection,
                     status: 200,
                     origin: origin,
-                    body: ["token": authToken]
+                    body: ["token": currentToken()]
                 )
             } else {
                 try? await HTTPConnectionIO.sendJSON(
@@ -282,7 +291,7 @@ public actor BridgeServer {
         }
 
         // Authenticate all remaining routes
-        guard head.headers["x-refract-token"] == authToken else {
+        guard head.headers["x-refract-token"] == expectedToken else {
             try? await HTTPConnectionIO.sendJSON(
                 connection: connection,
                 status: 401,
@@ -462,6 +471,7 @@ public actor BridgeServer {
         let task = Task { [weak self] in
             guard let self else { return }
             do {
+                let maxConc = await self.maxConcurrentVideoJobsProvider()
                 let (_, results) = try await RefractEngine.shared.processFile(
                     inputURL: inputURL,
                     outputDirectory: outputDir,
@@ -469,6 +479,7 @@ public actor BridgeServer {
                     overrides: overrides,
                     copies: copies,
                     namingMode: namingMode,
+                    maxConcurrentVideoJobs: maxConc,
                     onProgress: { prog in
                         Task {
                             await self.updateJobProgress(id: id, progress: prog)

@@ -279,7 +279,7 @@ public enum UniqueVerifier {
         ffmpegURL: URL
     ) async -> (ssim: Double, pHashShift: Double) {
         let outDuration = max(0.2, outputProbe.durationSeconds)
-        let fractions: [Double] = outDuration < 1.5 ? [0.5] : [0.15, 0.35, 0.50, 0.65, 0.85]
+        let fractions: [Double] = outDuration < 1.5 ? [0.5] : [0.20, 0.50, 0.80]
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("refract-verify-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)

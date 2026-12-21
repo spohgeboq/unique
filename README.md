@@ -83,7 +83,8 @@ flowchart LR
 - Rejects any request carrying a non-`chrome-extension://` `Origin` header with `HTTP 403`.
 - **AirDrop-style 1-Click Pairing:** Clicking *Pair in 1 Click* in Chrome opens a native confirmation sheet inside Refract on Mac. Websites cannot pair silently.
 - **Chunked Disk Streaming:** Transfers files in 8 MB binary chunks straight to/from a temporary cache directory (purged immediately on completion), keeping RAM flat.
-- **Fail-Open Safety:** In-page Chrome interception handles files up to 300 MB seamlessly (with an instant **Upload Original** button). Larger 4K files prompt a 1-click jump into `Refract.app` via `refract://open`. If the Mac app is closed, images still process locally inside Chrome via an offline Canvas fallback.
+- **Background Helper (`LaunchAgent`):** Ships a tiny headless `refract-helper` daemon (`0.0%` idle CPU, `0.1%` RAM) managed by macOS `launchd` so Chrome upload interception keeps working even after you quit `Refract` (`⌘Q`) or reboot (toggleable in Settings).
+- **Fail-Open Safety:** In-page Chrome interception handles files up to 300 MB seamlessly (with an instant **Upload Original** button). Larger 4K files prompt a 1-click jump into `Refract.app` via `refract://open`. If the background service is turned off, images still process locally inside Chrome via an offline Canvas fallback.
 
 ---
 

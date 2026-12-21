@@ -67,6 +67,7 @@ public enum ProcessRunner {
         let processBox = SendableProcessBox(process)
         process.executableURL = executable
         process.arguments = arguments
+        process.qualityOfService = .utility
 
         let stdoutPipe = Pipe()
         let stderrPipe = Pipe()

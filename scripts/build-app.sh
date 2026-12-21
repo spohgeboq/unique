@@ -37,13 +37,18 @@ mkdir -p "$BUILD_DIR"
 (cd "$ROOT_DIR" && swift scripts/generate-icons.swift)
 iconutil -c icns "$BUILD_DIR/Refract.iconset" -o "$BUILD_DIR/Refract.icns"
 
-echo "==> Building $APP_NAME (Release)..."
+echo "==> Building $APP_NAME & refract-helper (Release)..."
 if [[ "$UNIVERSAL" -eq 1 ]]; then
   (cd "$ROOT_DIR" && swift build -c release --arch arm64 --arch x86_64 --product Refract)
+  (cd "$ROOT_DIR" && swift build -c release --arch arm64 --arch x86_64 --product refract-helper)
   BIN_PATH="$ROOT_DIR/.build/apple/Products/Release/Refract"
+  HELPER_BIN_PATH="$ROOT_DIR/.build/apple/Products/Release/refract-helper"
 else
   (cd "$ROOT_DIR" && swift build -c release --product Refract)
-  BIN_PATH="$(cd "$ROOT_DIR" && swift build -c release --show-bin-path)/Refract"
+  (cd "$ROOT_DIR" && swift build -c release --product refract-helper)
+  BIN_DIR="$(cd "$ROOT_DIR" && swift build -c release --show-bin-path)"
+  BIN_PATH="$BIN_DIR/Refract"
+  HELPER_BIN_PATH="$BIN_DIR/refract-helper"
 fi
 
 echo "==> Assembling $APP_BUNDLE..."
@@ -51,7 +56,8 @@ rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
 cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
-chmod +x "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+cp "$HELPER_BIN_PATH" "$APP_BUNDLE/Contents/MacOS/refract-helper"
+chmod +x "$APP_BUNDLE/Contents/MacOS/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/refract-helper"
 cp "$BUILD_DIR/Refract.icns" "$APP_BUNDLE/Contents/Resources/Refract.icns"
 
 if [[ -n "$BUNDLE_FFMPEG_DIR" ]]; then

@@ -108,11 +108,27 @@ public struct BridgeJobStatusResponse: Codable, Sendable {
     public var files: [BridgeOutputFileInfo]
 }
 
-public struct BridgeActivitySummary: Sendable, Identifiable {
+public struct BridgeActivitySummary: Codable, Sendable, Identifiable {
     public var id: String
     public var filename: String
     public var status: BridgeJobState
     public var progress: Double
     public var createdAt: Date
     public var outputCount: Int
+
+    public init(
+        id: String,
+        filename: String,
+        status: BridgeJobState,
+        progress: Double,
+        createdAt: Date,
+        outputCount: Int
+    ) {
+        self.id = id
+        self.filename = filename
+        self.status = status
+        self.progress = progress
+        self.createdAt = createdAt
+        self.outputCount = outputCount
+    }
 }

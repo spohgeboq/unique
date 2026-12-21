@@ -297,6 +297,8 @@ public enum VideoPipeline {
             "-y",
             "-hide_banner",
             "-loglevel", "error",
+            "-threads", "4",
+            "-filter_threads", "3",
             "-progress", "pipe:1",
             "-nostats",
             "-i", probe.url.path,

@@ -39,7 +39,9 @@ public struct MediaQueueItem: Identifiable {
 public final class AppState {
     // Queue & processing state
     public var items: [MediaQueueItem] = []
-    public var selectedPreset: UniquifyPreset = .balanced
+    public var selectedPreset: UniquifyPreset = .balanced {
+        didSet { syncSharedBridgeConfig() }
+    }
     public var selectedCustomPresetID: UUID? = nil
     public var copiesCount: Int = 1 {
         didSet {
@@ -49,7 +51,9 @@ public final class AppState {
             }
         }
     }
-    public var overrides: TransformOverrides = .default
+    public var overrides: TransformOverrides = .default {
+        didSet { syncSharedBridgeConfig() }
+    }
     public var namingMode: OutputNamingMode = .indexed
     public var customOutputDirectory: URL? = nil
     public var isProcessing: Bool = false
@@ -69,11 +73,22 @@ public final class AppState {
             let clamped = min(max(maxConcurrentVideoJobs, 1), 4)
             if maxConcurrentVideoJobs != clamped { maxConcurrentVideoJobs = clamped }
             UserDefaults.standard.set(clamped, forKey: Keys.maxConcurrency)
+            syncSharedBridgeConfig()
+        }
+    }
+    public var backgroundHelperEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(backgroundHelperEnabled, forKey: Keys.backgroundHelper)
+            let enabled = backgroundHelperEnabled
+            Task {
+                await self.applyBackgroundHelperPreference(enabled: enabled)
+            }
         }
     }
     public var customFFmpegPath: String {
         didSet {
             UserDefaults.standard.set(customFFmpegPath, forKey: Keys.ffmpegPath)
+            syncSharedBridgeConfig()
             let path = customFFmpegPath
             Task {
                 await BinaryLocator.shared.setCustomFFmpegPath(path)
@@ -82,12 +97,16 @@ public final class AppState {
         }
     }
     public var customPresets: [CustomPreset] = [] {
-        didSet { saveCustomPresets() }
+        didSet {
+            saveCustomPresets()
+            syncSharedBridgeConfig()
+        }
     }
 
     // Capabilities & Chrome Bridge
     public var ffmpegCapabilities: FFmpegCapabilities? = nil
     public var bridgeRunning: Bool = false
+    public var bridgeManagedByHelper: Bool = false
     public var bridgePort: UInt16 = BridgeServer.defaultPort
     public var bridgeToken: String = ""
     public var bridgeActivities: [BridgeActivitySummary] = []
@@ -107,6 +126,7 @@ public final class AppState {
     private enum Keys {
         static let language = "dev.refract.language"
         static let maxConcurrency = "dev.refract.maxConcurrency"
+        static let backgroundHelper = "dev.refract.backgroundHelper"
         static let ffmpegPath = "dev.refract.ffmpegPath"
         static let customPresets = "dev.refract.customPresets"
     }
@@ -115,12 +135,18 @@ public final class AppState {
         let savedLang = UserDefaults.standard.string(forKey: Keys.language) ?? AppLanguage.system.rawValue
         self.language = AppLanguage(rawValue: savedLang) ?? .system
         let savedConc = UserDefaults.standard.integer(forKey: Keys.maxConcurrency)
-        self.maxConcurrentVideoJobs = savedConc > 0 ? min(max(savedConc, 1), 4) : 2
+        self.maxConcurrentVideoJobs = savedConc > 0 ? min(max(savedConc, 1), 4) : 1
+        if UserDefaults.standard.object(forKey: Keys.backgroundHelper) == nil {
+            self.backgroundHelperEnabled = true
+        } else {
+            self.backgroundHelperEnabled = UserDefaults.standard.bool(forKey: Keys.backgroundHelper)
+        }
         self.customFFmpegPath = UserDefaults.standard.string(forKey: Keys.ffmpegPath) ?? ""
         self.customPresets = Self.loadCustomPresets()
     }
 
     public func bootstrap() async {
+        syncSharedBridgeConfig()
         if !customFFmpegPath.isEmpty {
             await BinaryLocator.shared.setCustomFFmpegPath(customFFmpegPath)
         }
@@ -132,9 +158,57 @@ public final class AppState {
         ffmpegCapabilities = try? await BinaryLocator.shared.resolveCapabilities()
     }
 
+    public func syncSharedBridgeConfig() {
+        let snapshot = BridgeConfigSnapshot(
+            defaultPreset: selectedPreset,
+            metadataMode: overrides.metadataMode,
+            encoderPreference: overrides.encoderPreference,
+            customPresets: customPresets
+        )
+        let persisted = PersistedBridgeConfig(
+            snapshot: snapshot,
+            customFFmpegPath: customFFmpegPath.isEmpty ? nil : customFFmpegPath,
+            maxConcurrentVideoJobs: maxConcurrentVideoJobs
+        )
+        SharedBridgeStore.saveConfig(persisted)
+    }
+
+    public func refreshBridgeActivity() {
+        if bridgeManagedByHelper {
+            bridgeActivities = SharedBridgeStore.loadActivities()
+        }
+    }
+
     // MARK: - Chrome Local Bridge
 
     public func startBridge() async {
+        bridgeToken = SharedBridgeStore.loadOrCreateToken()
+
+        // Preferred mode: standalone LaunchAgent (`refract-helper`) so Chrome keeps working even after ⌘Q & reboot
+        if backgroundHelperEnabled && LaunchAgentManager.helperExecutableURL() != nil {
+            if let existing = await LaunchAgentManager.checkLiveHealth() {
+                bridgeManagedByHelper = true
+                bridgeRunning = true
+                bridgePort = existing.port
+                bridgeActivities = SharedBridgeStore.loadActivities()
+                return
+            }
+            if await LaunchAgentManager.installAndStart(),
+               let live = await LaunchAgentManager.checkLiveHealth() {
+                bridgeManagedByHelper = true
+                bridgeRunning = true
+                bridgePort = live.port
+                bridgeActivities = SharedBridgeStore.loadActivities()
+                return
+            }
+        }
+
+        // Fallback: in-process bridge (when background service is disabled or running via `swift run`)
+        bridgeManagedByHelper = false
+        await startInProcessBridge()
+    }
+
+    private func startInProcessBridge() async {
         await bridgeServer.setConfigProvider { [weak self] in
             guard let self else { return BridgeConfigSnapshot() }
             return await MainActor.run {
@@ -153,6 +227,7 @@ public final class AppState {
         }
 
         await bridgeServer.setActivityObserver { [weak self] summaries in
+            SharedBridgeStore.saveActivities(summaries)
             Task { @MainActor [weak self] in
                 self?.bridgeActivities = summaries
             }
@@ -168,8 +243,31 @@ public final class AppState {
         }
     }
 
+    private func applyBackgroundHelperPreference(enabled: Bool) async {
+        if enabled {
+            await bridgeServer.stop()
+            if await LaunchAgentManager.installAndStart(),
+               let live = await LaunchAgentManager.checkLiveHealth() {
+                bridgeManagedByHelper = true
+                bridgeRunning = true
+                bridgePort = live.port
+                bridgeActivities = SharedBridgeStore.loadActivities()
+                return
+            }
+            bridgeManagedByHelper = false
+            await startInProcessBridge()
+        } else {
+            await LaunchAgentManager.stopAndUninstall()
+            bridgeManagedByHelper = false
+            await startInProcessBridge()
+        }
+    }
+
     public func regenerateBridgeToken() async {
-        bridgeToken = await bridgeServer.regenerateToken()
+        bridgeToken = SharedBridgeStore.regenerateToken()
+        if !bridgeManagedByHelper {
+            _ = await bridgeServer.currentToken()
+        }
     }
 
     private func requestUserPairingApproval(_ prompt: PairingPrompt) async -> Bool {
