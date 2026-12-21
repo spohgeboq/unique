@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Refract — Local Media Uniquifier",
+  "name": "Refract",
   "short_name": "Refract",
   "version": "1.0.0",
   "description": "Local-first video & image uniquifier powered by Refract for macOS. Automatically intercepts uploads on Instagram, TikTok, YouTube & Meta Ads.",
@@ -46,7 +46,9 @@
         "http://127.0.0.1/*",
         "http://localhost/*"
       ],
-      "js": ["content.js"],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_start"
     }
   ]
